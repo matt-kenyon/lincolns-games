@@ -2281,8 +2281,19 @@ function enterGrove(){
  if(game.stage===5)award(4)
 }
 function pop(x,y,str,col='#fff6cd',size=25,life=.85){labels.push({x,y,str,col,size,life,t:0})}
+// Controller rumble (both motors, 0 to 1) for the run's events, only while the controller is the input in use.
+let padIndex=-1,buzzAt=0
+function buzz(strong,weak,ms,gap=0){
+ if(!padActive||tour||padIndex<0)return
+ let t=performance.now();if(t-buzzAt<gap)return;buzzAt=t
+ let act;try{act=navigator.getGamepads?.()[padIndex]?.vibrationActuator}catch{}
+ if(act?.playEffect)act.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak}).catch(()=>{})
+}
+const buzzFor={launch:[.18,.4,110],dash:[.35,.55,140],catch:[.3,.55,170],perfect:[.6,.9,420],goal:[.5,.8,320],fall:[.28,.12,150],lost:[.55,.25,360],win:[.6,.95,600]}
 function eventFX(kind,data){
  if(!file.reduce)sparks.event(kind==='perfect'?'goal':kind,data)
+ if(buzzFor[kind])buzz(...buzzFor[kind])
+ else if(kind==='hit')data.chain%5===0?buzz(.4,.6,130):data.p.kind==='bud'?buzz(0,.16,40,60):buzz(.08,.3,50,60)
  switch(kind){
  case 'launch':case 'dash':
    cue(kind,1,data.x);shiver=kind==='dash'?4:2;shotClock=0;break
@@ -3102,8 +3113,10 @@ addEventListener('keyup',e=>keyRelease(e.code))
 let prevPad={}
 function pollPad(dt){
  let p
- try{p=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.buttons?.length)}catch{}
- if(!p){if(hold?.type==='pad')hold=null;padActive=false;prevPad={};return}
+ try{const all=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false&&p.buttons?.length);p=all.find(p=>p.mapping==='standard')||all[0]}catch{}
+ // A controller that drops out mid-grove (flat battery, Bluetooth) pauses the run, the way a console does.
+ if(!p){if(hold?.type==='pad')hold=null;if(padActive&&onBoard())view('pause');padActive=false;prevPad={};padIndex=-1;return}
+ padIndex=p.index
  let b=k=>!!p.buttons[k]?.pressed
  const x=p.axes[0]||0,y=p.axes[1]||0
  const pad={launch:b(0)||b(7),back:b(1)||b(9),right:b(15)||x>.64,down:b(13)||y>.64,up:b(12)||y<-.64,left:b(14)||x<-.64}

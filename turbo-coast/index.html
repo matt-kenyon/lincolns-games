@@ -1517,7 +1517,7 @@ function makeGamepad(onMenu=()=>{}, onDisconnect=()=>{}) {
     s.seen=frame;
   }
 
-  return function poll(playing) {
+  const poll=function(playing) {
     frame++;
     const changed=previousMode!==!!playing;
     previousMode=!!playing;
@@ -1535,6 +1535,7 @@ function makeGamepad(onMenu=()=>{}, onDisconnect=()=>{}) {
         s={id:pad.id,last:0,block:0,dir:0};
         slots.set(i,s);
       }
+      s.index=i;
       read(pad,s,hidden||fresh,changed);
       first ||= s;
       if(s.claim && (!claim || s===owner || (s.action && !claim.action))) claim=s;
@@ -1553,6 +1554,15 @@ function makeGamepad(onMenu=()=>{}, onDisconnect=()=>{}) {
     return {steer:owner.steer, drift:!!(owner.buttons & (X|LT)),
       boost:!!(owner.buttons & (A|RT)), brake:!!(owner.buttons & B), connected:true};
   };
+  // Rumble the controller that owns the car (both motors, 0 to 1). Browsers without rumble ignore it.
+  poll.rumble=(strong,weak,ms)=>{
+    if(!owner)return;
+    let pad;
+    try { pad=navigator.getGamepads?.()[owner.index]; } catch(_) {}
+    const act=pad?.vibrationActuator;
+    if(act?.playEffect) act.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak}).catch(()=>{});
+  };
+  return poll;
 }
 </script>
 <script>
@@ -3547,7 +3557,18 @@ let last=performance.now();
 function frame(t){
   let dt=clamp((t-last)*.001,0,.1);last=t;now+=dt;viewTime+=dt;
   let pad=poll(mode==='race');
-  render(dt,pad);requestAnimationFrame(frame)
+  if(pad.steer||pad.drift||pad.boost||pad.brake)usingPad=true;
+  render(dt,pad);feel();requestAnimationFrame(frame)
+}
+// Controller rumble: it follows the screen shake (landings, smashes, crashes), turbo and the finish.
+let shook=0,boosted=0,endedRun='';
+function feel(){
+  let r=race;
+  if(!r||!usingPad){shook=boosted=0;endedRun='';return}
+  if(r.rumble>shook+.02)poll.rumble(Math.min(1,r.rumble*3),Math.min(1,r.rumble*2.4),Math.round(70+r.rumble*500));
+  if(r.boost>boosted+.3)poll.rumble(.22,.5,170);
+  if(r.ended&&r.ended!==endedRun)r.ended==='win'?poll.rumble(.45,.8,520):poll.rumble(.6,.3,320);
+  shook=r.rumble;boosted=r.boost;endedRun=r.ended
 }
 requestAnimationFrame(frame);
 </script>

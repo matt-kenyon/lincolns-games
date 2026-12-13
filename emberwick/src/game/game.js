@@ -24,6 +24,12 @@ const CONTROLS = [
   ['Aim up', 'hold W'], ['Plunge', 'S + J in the air'], ['Drop down', 'S + Space'], ['Pause', 'Esc'], ['Mute', 'M'], ['Fullscreen', 'F'],
 ];
 
+// Xbox controller (standard mapping, see PADMAP in src/engine/input.js); shown while the controller is in use.
+const PAD_CONTROLS = [
+  ['Move', 'left stick  or  d-pad'], ['Jump', 'A'], ['Blade', 'X'], ['Flare pistol', 'B  or  RT'], ['Dash', 'RB, LB  or  LT'],
+  ['Aim up', 'hold up'], ['Plunge', 'down + X in the air'], ['Drop down', 'down + A'], ['Pause', 'Start'],
+];
+
 const CREDITS = [
   ['EMBERWICK', ''],
   ['Art', 'Painted with Google Nano Banana 3'],
@@ -340,7 +346,9 @@ export class Game {
     });
     if (!document.hasFocus()) text(ctx, 'Click here to play', mx, y0 - 70, { size: 22, align: 'center', color: '#ffe2a8', alpha: 0.6 + 0.4 * Math.sin(t * 4), font: 'text', italic: true });
     text(ctx, this.pressText('start'), mx, y0 + this.titleItems.length * 56 + 30, { size: 18, align: 'center', color: '#d9cdb8', alpha: 0.55 + 0.35 * Math.sin(t * 3), font: 'text' });
-    const footer = this.input.touchActive ? 'Stick to move      JUMP      BLADE      PISTOL (hold to charge)      DASH' : 'Move  A D      Jump  Space      Blade  J      Pistol  K      Dash  L      Pause  Esc';
+    const footer = this.input.touchActive ? 'Stick to move      JUMP      BLADE      PISTOL (hold to charge)      DASH'
+      : this.input.usingPad ? 'Move  left stick      Jump  A      Blade  X      Pistol  B      Dash  RB      Pause  Start'
+      : 'Move  A D      Jump  Space      Blade  J      Pistol  K      Dash  L      Pause  Esc';
     text(ctx, footer, VIEW_W / 2, VIEW_H - 26, { size: 17, align: 'center', color: '#c9c2d4', alpha: 0.8, font: 'text' });
   }
 
@@ -381,7 +389,7 @@ export class Game {
     const cx = 660, cw = 450;
     this.panel(ctx, cx, y, cw, h);
     text(ctx, 'CONTROLS', cx + cw / 2, y + 62, { size: 26, align: 'center', color: '#ffe2a8', spacing: 6 });
-    (this.input.touchActive ? TOUCH_CONTROLS : CONTROLS).forEach((c, i) => {
+    (this.input.touchActive ? TOUCH_CONTROLS : this.input.usingPad ? PAD_CONTROLS : CONTROLS).forEach((c, i) => {
       text(ctx, c[0], cx + 46, y + 112 + i * 29, { size: 19, color: '#d8b77a', font: 'text' });
       text(ctx, c[1], cx + cw - 46, y + 112 + i * 29, { size: 19, align: 'right', color: '#efe6d4', font: 'text' });
     });

@@ -30,8 +30,10 @@ export class AudioMan {
 
   setManifest(m) { if (m) this.manifest = { sfx: m.sfx || {}, amb: m.amb || {}, music: m.music || {} }; }
 
+  // Runs on every key press, click and controller connection. A browser can refuse sound until a click or key press
+  // (not every browser counts a controller button), so after the first call each later one retries what was refused.
   async unlock() {
-    if (this.unlocked) return;
+    if (this.unlocked) { this.wake(); return; }
     this.unlocked = true;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -46,11 +48,19 @@ export class AudioMan {
     this.sfxBus = this.ctx.createGain();
     this.sfxBus.gain.value = this.vol.sfx;
     this.sfxBus.connect(this.master);
-    if (this.ctx.state === 'suspended') { try { await this.ctx.resume(); } catch (e) { /* ignore */ } }
     this.loadSfx();
     if (this._pendingMusic) { const n = this._pendingMusic; this._pendingMusic = null; this.playMusic(n); }
     for (const n of Object.keys(this._pendingAmb)) this.setAmb(n, this._pendingAmb[n]);
     this._pendingAmb = {};
+    // A refused resume() stays pending until a later wake() succeeds, so nothing may wait on it.
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+
+  // Restart what the browser refused: the audio context, and the music track whose play() was blocked.
+  wake() {
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    const m = this.music, el = m && m.els[m.cur];
+    if (el && el.paused && !el.ended && !el.error && m.target > 0) el.play().catch(() => {});
   }
 
   async loadSfx() {
@@ -67,7 +77,8 @@ export class AudioMan {
 
   // opts: vol (0..1), rate (playback speed), vary (random rate spread, default 0.06), pan (-1..1), minGap (seconds between repeats)
   sfx(name, opts = {}) {
-    if (!this.ctx || this.muted) return;
+    // while the browser holds sound back, skip effects: queued ones would all fire at once when it lets go
+    if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
     const buf = this.buffers[name];
     if (!buf) return;
     const now = this.ctx.currentTime;

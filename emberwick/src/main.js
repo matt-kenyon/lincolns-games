@@ -91,6 +91,13 @@ async function start() {
   // a touch's pointerdown is no user gesture to the browser, so on touch screens touch.js unlocks on the touchend
   window.addEventListener('pointerdown', (e) => { if (!touch || e.pointerType === 'mouse') audio.unlock(); canvas.focus(); });
   window.addEventListener('gamepadconnected', unlock);
+  // A controller that drops out mid-run (flat battery, Bluetooth) pauses the game like a console does.
+  window.addEventListener('gamepaddisconnected', () => {
+    if (!input.usingPad) return;
+    pauseGame();
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+    if (!pads.some((p) => p && p.connected)) input.usingPad = false;   // hints and the Controls panel go back to keys
+  });
 
   let last = performance.now(), acc = 0;
   function frame(now) {
