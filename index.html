@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>(function(r){r.classList.replace('no-js','js');document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){if(!r.classList.contains('show-open')&&!r.classList.contains('intermission'))r.classList.replace('js','no-js')},2000)})})(document.documentElement)</script>
 <title>Lincoln's Arcade</title>
 <meta name="description" content="Browser games by Lincoln Kenyon. Choose a game or make a comic.">
 <meta name="theme-color" content="#4a0716">
@@ -11,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap">
 <link rel="preload" as="image" href="home/shots/stranded-on-mars.webp" fetchpriority="high">
+<link rel="preload" as="image" href="home/mat/curtain.webp" fetchpriority="high">
+<link rel="preload" as="image" href="home/mat/valance.webp">
 <link rel="stylesheet" href="home/arcade.css">
 <link rel="stylesheet" href="home/arcade-fx.css">
 </head>
@@ -123,7 +126,7 @@
 
     <ul class="lobby">
       <li class="reveal">
-        <a class="lobby-case" data-slug="stranded-on-mars" href="/stranded-on-mars/" style="--accent:#df7048" aria-labelledby="t-stranded-on-mars" aria-describedby="d-stranded-on-mars g-stranded-on-mars">
+        <a class="lobby-case" data-slug="stranded-on-mars" href="/stranded-on-mars/" style="--accent:#dd784f" aria-labelledby="t-stranded-on-mars" aria-describedby="d-stranded-on-mars g-stranded-on-mars">
           <span class="lc-frame">
             <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
             <span class="lc-media">
@@ -168,7 +171,7 @@
         </a>
       </li>
       <li class="reveal">
-        <a class="lobby-case" data-slug="turbo-coast" href="/turbo-coast/" style="--accent:#d84e71" aria-labelledby="t-turbo-coast" aria-describedby="d-turbo-coast g-turbo-coast">
+        <a class="lobby-case" data-slug="turbo-coast" href="/turbo-coast/" style="--accent:#e45074" aria-labelledby="t-turbo-coast" aria-describedby="d-turbo-coast g-turbo-coast">
           <span class="lc-frame">
             <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
             <span class="lc-media">
@@ -183,7 +186,7 @@
         </a>
       </li>
       <li class="reveal">
-        <a class="lobby-case" data-slug="tumblebloom" href="/tumblebloom/" style="--accent:#dfa83d" aria-labelledby="t-tumblebloom" aria-describedby="d-tumblebloom g-tumblebloom">
+        <a class="lobby-case" data-slug="tumblebloom" href="/tumblebloom/" style="--accent:#e6aa39" aria-labelledby="t-tumblebloom" aria-describedby="d-tumblebloom g-tumblebloom">
           <span class="lc-frame">
             <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
             <span class="lc-media">
@@ -198,7 +201,7 @@
         </a>
       </li>
       <li class="reveal">
-        <a class="lobby-case" data-slug="comics" href="https://comics.lincolns.games/" style="--accent:#e0454d" aria-labelledby="t-comics" aria-describedby="d-comics g-comics">
+        <a class="lobby-case" data-slug="comics" href="https://comics.lincolns.games/" style="--accent:#e32e36" aria-labelledby="t-comics" aria-describedby="d-comics g-comics">
           <span class="lc-frame">
             <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
             <span class="lc-media">
@@ -262,7 +265,7 @@
     ],
     "clip": "home/clips/stranded-on-mars.mp4",
     "alt": "Lincoln's white and orange rover races up a purple alien ramp between two glowing pink crystals on the red plains of Mars.",
-    "accent": "#df7048"
+    "accent": "#dd784f"
   },
   {
     "slug": "saber-duel",
@@ -324,7 +327,7 @@
     ],
     "clip": "home/clips/turbo-coast.mp4",
     "alt": "A red sports car races along a coastal highway past a lighthouse and palm trees at sunset.",
-    "accent": "#d84e71"
+    "accent": "#e45074"
   },
   {
     "slug": "tumblebloom",
@@ -344,7 +347,7 @@
     ],
     "clip": "home/clips/tumblebloom.mp4",
     "alt": "The Tumblebloom title screen, with a smiling bunny riding a yellow flower in a sunlit forest beside the Play menu.",
-    "accent": "#dfa83d"
+    "accent": "#e6aa39"
   },
   {
     "slug": "comics",
@@ -365,7 +368,7 @@
     ],
     "clip": "home/clips/comics.mp4",
     "alt": "The Photo Comic Maker editor showing a comic page with a NOOOOO! speech bubble and a POW! sound word, next to a panel of word styles.",
-    "accent": "#e0454d"
+    "accent": "#e32e36"
   }
 ]
 </script>

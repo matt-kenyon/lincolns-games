@@ -34,6 +34,28 @@
   border: 0;
 }
 
+/* Leave the button in place. Only the artwork moves under the pointer. */
+#cord {
+  user-select: none;
+  -webkit-user-select: none;
+}
+#cord .cord-rope {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #cord.fx-tug:not(.is-dragging) .cord-rope {
+    transition: none;
+    animation: cord-sway 5.5s ease-in-out infinite alternate,
+               fx-tug .7s cubic-bezier(.3, .7, .3, 1);
+  }
+}
+@keyframes fx-tug {
+  0%   { translate: 0 var(--tug-from, 0px); }
+  22%  { translate: 0 22px; }
+  50%  { translate: 0 -8px; }
+  74%  { translate: 0 3px; }
+}
+
 /* Popcorn, confetti and the rainbow bulb ring are drawn on this canvas inside #fx. */
 .fx-canvas {
   position: fixed;
@@ -68,14 +90,30 @@
   height: var(--s);
   border-radius: 50%;
   background: #fff6dd;
-  box-shadow: 0 0 6px 1px rgba(255, 246, 221, .5);
+  box-shadow: 0 0 8px 2px rgba(255, 246, 221, .55);
   opacity: 0;
   animation: fx-mote var(--d, 9s) ease-in-out var(--delay, 0s) infinite;
 }
+/* Every few motes catch the beam and twinkle as a little four-point star. */
 .fx-glint {
   background: #fff;
-  box-shadow: 0 0 9px 2px rgba(255, 215, 106, .75);
+  box-shadow: 0 0 10px 3px rgba(255, 215, 106, .8);
   animation-name: fx-glint;
+}
+.fx-glint::before,
+.fx-glint::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 1.5px;
+  margin: -.75px 0 0 -8px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, #fff 50%, transparent);
+}
+.fx-glint::after {
+  transform: rotate(90deg);
 }
 .fx-dust.is-paused .fx-mote {
   animation-play-state: paused;
@@ -95,18 +133,18 @@
   100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.6); }
 }
 
-/* Controller legend: a little brass-framed letterboard in the corner while a pad is connected. */
+/* Controller legend: a little brass-framed letterboard, one button per line, in the
+   bottom-left corner (over the curtain velvet at the top of the page) while a pad is connected. */
 .fx-pad-legend {
   position: fixed;
   left: max(14px, env(safe-area-inset-left));
   bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 75;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  max-width: calc(100vw - 28px);
-  padding: 9px 16px 8px 11px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 10px 14px 10px 10px;
   font: 400 .8rem/1 var(--sign, "Bungee", "Arial Black", sans-serif);
   letter-spacing: .08em;
   color: var(--ink, #141014);
@@ -201,6 +239,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #cord .cord-rope { transition: none; }
   #reel-title .fx-ch,
   #toast.is-on {
     animation: none !important;

@@ -6,8 +6,20 @@
 
   const doc = document;
   const root = doc.documentElement;
-  root.classList.remove('no-js');
-  root.classList.add('js');
+  const curtains = Array.from(doc.querySelectorAll('.curtain-left, .curtain-right'));
+  // If the page already painted as no-js (curtains open), shut them without animating,
+  // so the opening below reads as the show starting rather than a stutter.
+  if (root.classList.contains('no-js')) {
+    curtains.forEach((c) => { c.style.transition = 'none'; });
+    root.classList.remove('no-js');
+    root.classList.add('js');
+    if (curtains.length) {
+      void curtains[0].offsetWidth;
+      requestAnimationFrame(() => curtains.forEach((c) => { c.style.transition = ''; }));
+    }
+  } else {
+    root.classList.add('js');
+  }
 
   /* ------------------------------------------------------------------ basics */
 
@@ -97,48 +109,88 @@
 
   /* --------------------------------------------------------- 1. the curtains */
 
+  const cord = byId('cord');
   let curtainTimer = 0;
+  let curtainMove = 0;
   let tugTimer = 0;
-  function openCurtain() {
-    root.classList.remove('intermission');
-    root.classList.add('show-open');
+
+  function curtainOpen() {
+    clearTimeout(curtainTimer);
+    curtainMove++;
+    if (!root.classList.replace('intermission', 'show-open')) root.classList.add('show-open');
   }
-  // The tug animates `translate`, so it rides on top of the cord's own sway (`transform`).
-  function tugCord() {
-    const cord = byId('cord');
+
+  function tugCord(distance) {
     if (!cord || reduced) return;
-    cord.classList.add('fx-tug');
+    cord.style.setProperty('--tug-from', distance + 'px');
+    if (cord.classList.contains('fx-tug')) {
+      const tug = cord.getAnimations?.({ subtree: true }).find((a) => a.animationName === 'fx-tug');
+      if (tug) tug.currentTime = 0;
+    } else cord.classList.add('fx-tug');
     clearTimeout(tugTimer);
     tugTimer = setTimeout(() => cord.classList.remove('fx-tug'), 700);
-    if (!cord.animate) return;
-    try {
-      cord.animate([
-        { translate: '0 0' },
-        { translate: '0 22px', offset: 0.22 },
-        { translate: '0 -8px', offset: 0.5 },
-        { translate: '0 3px', offset: 0.74 },
-        { translate: '0 0' },
-      ], { duration: 640, easing: 'cubic-bezier(.3, .7, .3, 1)' });
-    } catch (_) { /* ignore */ }
   }
-  function intermission() {
-    tugCord();
-    root.classList.add('intermission');
-    root.classList.remove('show-open');
-    clearTimeout(curtainTimer);
-    curtainTimer = setTimeout(openCurtain, 1200);
+
+  function intermission(distance = 0) {
+    tugCord(distance);
+    // The class names the destination, including while the curtains are moving.
+    if (!root.classList.replace('show-open', 'intermission')) return curtainOpen();
+
+    // Reversing a CSS transition shortens it. Hold only after both panels stop.
+    // Reduced motion has no transitions, and a later pull invalidates this wait.
+    const move = ++curtainMove;
+    const slides = curtains.flatMap((el) => el.getAnimations?.() || [])
+      .filter((a) => a.transitionProperty === 'transform');
+    Promise.allSettled(slides.map((a) => a.finished)).then(() => {
+      if (move === curtainMove) curtainTimer = setTimeout(curtainOpen, 600);
+    });
   }
+
   function initCurtain() {
-    if (reduced) openCurtain();
-    else curtainTimer = setTimeout(openCurtain, 350);
-    const cord = byId('cord');
-    if (cord) cord.addEventListener('click', (e) => { e.preventDefault(); intermission(); });
+    if (reduced) curtainOpen();
+    else curtainTimer = setTimeout(curtainOpen, 350);
+    if (!cord) return;
+
+    let drag = null;
+    cord.addEventListener('pointerdown', (e) => {
+      if (drag || !e.isPrimary || e.button !== 0) return;
+      cord.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tap: true };
+      cord.classList.add('is-dragging');
+      cord.style.setProperty('--pull', '0px');
+    });
+    cord.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== drag?.id) return;
+      const dy = e.clientY - drag.y;
+      if (Math.hypot(e.clientX - drag.x, dy) >= 8) drag.tap = false;
+      cord.style.setProperty('--pull', clamp(dy, 0, 40) + 'px');
+    });
+    function release(e) {
+      if (e.pointerId !== drag?.id) return;
+      const dy = e.clientY - drag.y;
+      const tap = drag.tap && Math.hypot(e.clientX - drag.x, dy) < 8;
+      drag = null;
+      cord.classList.remove('is-dragging');
+      cord.style.setProperty('--pull', '0px');
+      if (e.type === 'pointerup' && (tap || dy >= 10)) intermission(clamp(dy, 0, 40));
+    }
+    cord.addEventListener('pointerup', release);
+    cord.addEventListener('pointercancel', release);
+    cord.addEventListener('lostpointercapture', release);
+    cord.addEventListener('click', (e) => {
+      e.preventDefault();
+      // Pointer releases were handled above. Native keyboard and assistive clicks have no count.
+      if (e.detail === 0 || !window.PointerEvent) intermission();
+    });
   }
 
   /* --------------------------------------------------------- 2. the big reel */
 
+  const allVideos = $$('video.reel-video, video.lc-clip');
+  const reelDots = $$('#reel-dots [data-index]');
   const reel = {
-    vids: [], live: null, pending: null, i: -1, token: 0,
+    vids: allVideos.filter((v) => v.classList.contains('reel-video')),
+    live: null, pending: null, i: -1, token: 0,
     visible: true, running: false, prefetched: -1, hideTimer: 0,
   };
   // A pausable countdown that moves the reel on.
@@ -156,8 +208,6 @@
     cd.left = Math.max(0, cd.left - (performance.now() - cd.at));
   }
   function cdStart(ms, fn) { cdStop(); cd.fn = fn; cd.left = ms; if (reel.running) cdResume(); }
-
-  const reelDots = () => $$('#reel-dots [data-index]');
 
   function setReelTitle(text, animate) {
     const el = byId('reel-title');
@@ -199,7 +249,11 @@
   }
 
   function reelPlay(v, token) {
-    tryPlay(v).catch((err) => {
+    tryPlay(v).then(() => {
+      if (token !== reel.token || !reel.running) return;
+      if (reel.pending === v) reelGoLive(v);
+      else if (audio.routed === v) wake(); // resumed after scrolling back
+    }, (err) => {
       if (err && err.name === 'AbortError') return; // paused or swapped mid-load
       if (token === reel.token && reel.pending === v) { reel.pending = null; reelHideVideos(); }
     });
@@ -256,7 +310,7 @@
       if (g.href) play.setAttribute('href', g.href);
       play.setAttribute('aria-label', 'Play ' + (g.title || 'this game'));
     }
-    reelDots().forEach((d) => {
+    reelDots.forEach((d) => {
       if (Number(d.dataset.index) === i) d.setAttribute('aria-current', 'true');
       else d.removeAttribute('aria-current');
     });
@@ -289,9 +343,6 @@
     try { if (nxt.readyState > 0 && nxt.currentTime > 0) nxt.currentTime = 0; } catch (_) { /* ignore */ }
     nxt.muted = true; // the sound follows once it is live
     reel.pending = nxt;
-    nxt.addEventListener('playing', () => {
-      if (token === reel.token && reel.pending === nxt) reelGoLive(nxt);
-    }, { once: true });
     if (reel.running) reelPlay(nxt, token);
     cdStart(8500, reelNext); // safety net; the clip's own "ended" normally moves us on
     // A slow clip: show the new poster while it loads.
@@ -317,11 +368,10 @@
   }
 
   function initReel() {
-    reel.vids = $$('video.reel-video');
     if (!games.length) return;
 
     const dotsBox = byId('reel-dots');
-    if (dotsBox && !reelDots().length) {
+    if (dotsBox && !reelDots.length) {
       games.forEach((g, i) => {
         const b = doc.createElement('button');
         b.type = 'button';
@@ -329,6 +379,7 @@
         b.dataset.index = String(i);
         b.setAttribute('aria-label', 'Show ' + (g.title || 'game ' + (i + 1)));
         dotsBox.appendChild(b);
+        reelDots.push(b);
       });
     }
     if (dotsBox) {
@@ -378,7 +429,6 @@
     if (!soundOn) return null;
     return hoverClip || reel.live;
   }
-  const allVideos = () => reel.vids.concat($$('video.lc-clip'));
 
   function unmute(v) {
     v.muted = false;
@@ -410,11 +460,12 @@
 
   function applySound() {
     const src = soundSource();
-    allVideos().forEach((v) => {
+    allVideos.forEach((v) => {
       if (v === src) { if (v.muted) unmute(v); } else if (!v.muted) v.muted = true;
     });
     routeAudio(src);
-    wake();
+    if (src) wake();
+    else resetLevel();
   }
 
   // Must run inside a user gesture (the click on #sound, or a controller press).
@@ -425,6 +476,7 @@
       if (!AC) return null;
       try { a.ac = new AC(); } catch (_) { return null; }
       a.analyser = a.ac.createAnalyser();
+      a.ac.addEventListener('statechange', wake);
       a.analyser.fftSize = 2048;
       a.analyser.smoothingTimeConstant = 0;
       a.analyser.connect(a.ac.destination);
@@ -469,6 +521,13 @@
       setSoundUI(false);
       store.set(SOUND_KEY, '0');
       applySound();
+      return;
+    }
+    const ua = navigator.userActivation;
+    if (via === 'pad' && ua && !ua.isActive && !ua.hasBeenActive) {
+      // Nobody has clicked or tapped the page yet, and this browser does not count a
+      // controller press as a gesture: audio cannot start, so say how to turn it on.
+      toast('PRESS SOUND TO TURN IT ON');
       return;
     }
     const ac = ensureAudio();
@@ -516,7 +575,8 @@
 
   let rafId = 0;
   let lastT = 0;
-  const lvl = { v: IDLE_LEVEL, written: -1, boost: 0 };
+  const levelTargets = $$('#theater, #now-showing, footer.credits');
+  const lvl = { v: IDLE_LEVEL, written: null, at: -Infinity, boost: 0 };
   const pad = { count: 0, held: new Set(), dir: null, next: 0 };
   const P = []; // particles
   const fx = { cv: null, ctx: null, dpr: 1, w: 0, h: 0, dirty: true };
@@ -531,36 +591,52 @@
     rafId = 0;
     const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
     lastT = now;
-    let busy = !!safe('level', () => stepLevel(dt));
+    let busy = !!safe('level', () => stepLevel(now));
     if (pad.count > 0) { safe('pad', () => pollPads(now)); busy = busy || pad.count > 0; }
     if (P.length || now < rainbow.until) { safe('fx', () => stepFx(dt, now)); busy = true; } else if (fx.cv) dropCanvas();
-    if (busy) rafId = requestAnimationFrame(tick);
+    if (busy && !rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function resetLevel() {
+    if (lvl.written !== null) levelTargets.forEach((el) => el.style.removeProperty('--level'));
+    lvl.written = null;
+    lvl.v = IDLE_LEVEL;
+    lvl.boost = 0;
   }
 
   // Bulb glow follows the real loudness of whatever is playing (VU-like ballistics).
-  function stepLevel(dt) {
+  function stepLevel(now) {
     const a = audio;
-    let target = IDLE_LEVEL;
-    let live = false;
     const src = a.routed;
-    if (soundOn && a.analyser && a.ac && a.ac.state === 'running' && src && !src.paused && !src.muted) {
-      live = true;
-      let sum = 0;
-      let len = 0;
-      if (a.buf) {
-        a.analyser.getFloatTimeDomainData(a.buf);
-        len = a.buf.length;
-        for (let i = 0; i < len; i++) sum += a.buf[i] * a.buf[i];
-      } else if (a.bytes) {
-        a.analyser.getByteTimeDomainData(a.bytes);
-        len = a.bytes.length;
-        for (let i = 0; i < len; i++) { const s = (a.bytes[i] - 128) / 128; sum += s * s; }
-      }
-      const rms = len ? Math.sqrt(sum / len) : 0;
-      if (rms > 0.0015) {
-        const db = 20 * Math.log10(rms);
-        target = 0.12 + 0.88 * clamp((db + 50) / 44, 0, 1);
-      }
+    const live = soundOn && a.analyser && a.ac.state === 'running' && src && !src.paused && !src.muted;
+    // With no live sound, a boost (sign hover, ticket, LINCOLN) still glows and fades out.
+    if (!live && lvl.boost <= 0) {
+      resetLevel();
+      return false;
+    }
+    // Cap both the analyser work and the style updates at about 30 Hz.
+    if (now - lvl.at < 33) return true;
+    const dt = Math.min(0.1, (now - lvl.at) / 1000);
+    lvl.at = now;
+    let sum = 0;
+    let len = 0;
+    if (!live) {
+      // no analyser reading
+    } else if (a.buf) {
+      a.analyser.getFloatTimeDomainData(a.buf);
+      len = a.buf.length;
+      for (let i = 0; i < len; i++) sum += a.buf[i] * a.buf[i];
+    } else if (a.bytes) {
+      a.analyser.getByteTimeDomainData(a.bytes);
+      len = a.bytes.length;
+      for (let i = 0; i < len; i++) { const s = (a.bytes[i] - 128) / 128; sum += s * s; }
+    }
+    let target = IDLE_LEVEL;
+    const rms = len ? Math.sqrt(sum / len) : 0;
+    if (rms > 0.0015) {
+      // Spread -32..-10 dB over the glow, with a little expansion so the beat shows.
+      const db = 20 * Math.log10(rms);
+      target = 0.15 + 0.85 * Math.pow(clamp((db + 32) / 22, 0, 1), 1.4);
     }
     if (lvl.boost > 0) {
       target = Math.max(target, lvl.boost);
@@ -569,17 +645,14 @@
     // About 300 ms to 99% on the way up (VU), a touch slower on the way down.
     const tau = target > lvl.v ? 0.065 : 0.13;
     lvl.v += (target - lvl.v) * (1 - Math.exp(-dt / tau));
-    const settling = Math.abs(lvl.v - IDLE_LEVEL) > 0.004 || lvl.boost > 0;
-    if (live || settling) {
-      if (Math.abs(lvl.v - lvl.written) > 0.004) {
-        root.style.setProperty('--level', lvl.v.toFixed(3));
-        lvl.written = lvl.v;
-      }
-      return true;
+    // Compare at the same precision we send to CSS.
+    const value = Math.round(lvl.v * 1000);
+    if (Math.abs(value - (lvl.written ?? IDLE_LEVEL * 1000)) > 10) {
+      const css = String(value / 1000);
+      levelTargets.forEach((el) => el.style.setProperty('--level', css));
+      lvl.written = value;
     }
-    if (lvl.written !== -1) { root.style.removeProperty('--level'); lvl.written = -1; }
-    lvl.v = IDLE_LEVEL;
-    return false;
+    return true;
   }
 
   /* ------------------------------------------------ particles on the #fx layer */
@@ -781,17 +854,15 @@
   const TICKETS = 'a#reel-play, a.lobby-case, a.lc-ticket, a.ticket';
   const ticketOrigin = (a) => (a.classList.contains('lobby-case') ? ($('.lc-ticket', a) || a) : a);
 
-  function go(a) {
-    if (a.target === '_blank') { window.open(a.href, '_blank', 'noopener'); navigating = false; return; }
-    window.location.assign(a.href);
-  }
-  // Keyboard Space and controller A: burst, then go.
+  // The reel can advance during the burst. Remember the game that was selected.
   function launch(a) {
     if (!a || navigating || !a.getAttribute('href')) return;
-    if (reduced || a.target === '_blank') { if (!reduced) burst(ticketOrigin(a), accentOf(a)); go(a); return; }
-    burst(ticketOrigin(a), accentOf(a));
+    const href = a.href;
+    if (!reduced) burst(ticketOrigin(a), accentOf(a));
+    if (a.target === '_blank') { window.open(href, '_blank', 'noopener'); return; }
+    if (reduced) { window.location.assign(href); return; }
     navigating = true;
-    setTimeout(() => go(a), 380);
+    setTimeout(() => window.location.assign(href), 380);
   }
 
   function initTickets() {
@@ -804,11 +875,13 @@
       if (!href || href.charAt(0) === '#') return;
       const modified = e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
       if (navigating && !modified) { e.preventDefault(); return; }
-      if (!reduced) burst(ticketOrigin(a), accentOf(a));
-      if (modified || reduced || (a.target && a.target !== '_self')) return;
+      if (reduced) return;
+      if (modified || (a.target && a.target !== '_self')) {
+        burst(ticketOrigin(a), accentOf(a));
+        return;
+      }
       e.preventDefault();
-      navigating = true;
-      setTimeout(() => go(a), 380);
+      launch(a);
     });
     doc.addEventListener('auxclick', (e) => {
       if (e.button !== 1 || reduced) return;
@@ -817,18 +890,22 @@
     });
     window.addEventListener('pageshow', (e) => {
       navigating = false;
-      if (e.persisted) { reel.running = false; reelSetRunning(); }
+      if (!e.persisted) return;
+      // Back from a game (page restored from cache): clear old confetti, restart the reel.
+      P.length = 0;
+      rainbow.until = 0;
+      reel.running = false;
+      reelSetRunning();
     });
   }
 
   /* ---------------------------------------------------- 3. lobby previews */
 
-  const lobby = { active: null, hovered: null, touchActive: null };
+  const lobby = { active: null, hovered: null, touchActive: null, token: 0 };
+  const lobbyCases = $$('a.lobby-case');
   const stripState = new WeakMap();
   let inputMode = 'pointer'; // 'pointer' | 'keys' | 'pad'
   let focusedCase = null;
-
-  const lobbyCases = () => $$('a.lobby-case').filter((c) => c.getClientRects().length > 0);
 
   function startStrip(c) {
     if (stripState.has(c)) return;
@@ -863,13 +940,15 @@
     v.muted = true;
     v.loop = true;
     v.playsInline = true;
-    v.addEventListener('playing', () => { if (lobby.active === c) c.classList.add('is-playing'); }, { once: true });
+    const token = ++lobby.token;
     hoverClip = v;
     tryPlay(v).then(() => {
-      if (lobby.active === c) c.classList.add('is-playing');
-      else pause(v);
+      if (lobby.active !== c) { pause(v); return; }
+      if (token !== lobby.token) return;
+      c.classList.add('is-playing');
+      if (audio.routed === v) wake();
     }, () => {
-      if (lobby.active !== c) return;
+      if (lobby.active !== c || token !== lobby.token) return;
       c.classList.remove('is-playing');
       if (hoverClip === v) hoverClip = null;
       startStrip(c);
@@ -902,7 +981,7 @@
   }
 
   function initLobby() {
-    const cases = $$('a.lobby-case');
+    const cases = lobbyCases;
     if (!cases.length) return;
     cases.forEach((c) => {
       c.addEventListener('pointerenter', (e) => {
@@ -996,7 +1075,7 @@
   }
 
   function moveFocus(dir, via) {
-    const cases = lobbyCases();
+    const cases = lobbyCases.filter((c) => c.getClientRects().length > 0);
     if (!cases.length) return false;
     const cur = currentCase();
     const next = cur && cases.includes(cur) ? nearestCase(cur, dir, cases) : cases[0];
@@ -1156,22 +1235,21 @@
     if (reduced) return;
     const screen = byId('screen');
     if (!screen || $('.fx-dust', screen)) return;
-    if (getComputedStyle(screen).position === 'static') screen.style.position = 'relative';
     const layer = doc.createElement('div');
     layer.className = 'fx-dust';
     layer.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 24; i++) {
       const m = doc.createElement('i');
-      m.className = i % 6 === 0 ? 'fx-mote fx-glint' : 'fx-mote';
+      m.className = i % 4 === 0 ? 'fx-mote fx-glint' : 'fx-mote';
       const vars = {
         '--x': rand(3, 97).toFixed(1) + '%',
         '--y': rand(4, 92).toFixed(1) + '%',
-        '--s': rand(1.4, 3.4).toFixed(1) + 'px',
+        '--s': rand(1.8, 4).toFixed(1) + 'px',
         '--dx': rand(-46, 46).toFixed(0) + 'px',
         '--dy': rand(-60, 12).toFixed(0) + 'px',
         '--d': rand(6, 13).toFixed(1) + 's',
         '--delay': (-rand(0, 12)).toFixed(1) + 's',
-        '--o': rand(0.35, 0.9).toFixed(2),
+        '--o': rand(0.5, 1).toFixed(2),
       };
       Object.keys(vars).forEach((k) => m.style.setProperty(k, vars[k]));
       layer.appendChild(m);
@@ -1276,6 +1354,14 @@
 
   /* ---------------------------------------------------------- 9. reveals */
 
+  function initOffscreen() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting));
+    });
+    $$('#theater, .reel-band, .lobby li, .soon-slot, footer.credits').forEach((el) => io.observe(el));
+  }
+
   function revealedEnough(e) {
     if (!e.isIntersecting) return false;
     if (e.intersectionRatio >= 0.14) return true;
@@ -1303,7 +1389,7 @@
     // One stop per lobby slot (each case, plus anything else in the list like a
     // coming-soon card), in page order.
     let slots = $$('ul.lobby > li');
-    $$('a.lobby-case').forEach((c) => { if (!slots.some((s) => s.contains(c))) slots.push(c); });
+    lobbyCases.forEach((c) => { if (!slots.some((s) => s.contains(c))) slots.push(c); });
     if (!slots.length) return;
     const light = () => slots.forEach((slot, i) => {
       const on = () => {
@@ -1326,6 +1412,7 @@
 
   function boot() {
     safe('curtain', initCurtain);
+    safe('offscreen', initOffscreen);
     safe('reveal', initReveal);
     safe('lobby lights', initLobbyLights);
     safe('sound', initSound);
