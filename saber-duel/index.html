@@ -417,6 +417,63 @@ function pressedNuke() { return p1Nuke() || p2Nuke(); }
 function pressedEnter() { return justPressed['Enter'] || justPressed['Space']; }
 
 // ============================================================
+// XBOX CONTROLLER (Gamepad API)
+// Controller 1 plays as Player 1 (the WASD keys), controller 2 as Player 2
+// (the arrow keys). Fights: stick or D-pad move, A jump, X slash, B or RB
+// block, Y Force push, LB gun on/off, RT shoot, LT nuke. Menus: stick or
+// D-pad choose, A or Start confirm, B back.
+// ============================================================
+const PAD_KEYS = [
+    { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', slash: 'KeyF', block: 'KeyG', force: 'KeyH', gun: 'KeyR', shoot: 'KeyE', nuke: 'KeyT', confirm: 'KeyF' },
+    { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', slash: 'KeyJ', block: 'KeyK', force: 'KeyL', gun: 'Semicolon', shoot: 'Quote', nuke: 'Period', confirm: 'KeyJ' },
+];
+const padHeld = [{}, {}];
+function padDown(slot, code, on) {
+    const held = padHeld[slot];
+    if (on && !held[code]) { if (!keys[code]) justPressed[code] = true; keys[code] = true; }
+    if (!on && held[code]) keys[code] = false;
+    held[code] = on;
+}
+function pollPads() {
+    if (!navigator.getGamepads) return;
+    const pads = Array.from(navigator.getGamepads()).filter(p => p && p.connected);
+    const fight = gameState === 'countdown' || gameState === 'fighting';
+    for (let slot = 0; slot < 2; slot++) {
+        const pad = pads[slot];
+        const m = PAD_KEYS[slot];
+        const b = i => !!(pad && pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.5));
+        const ax = i => (pad && pad.axes[i]) || 0;
+        const left = b(14) || ax(0) < -0.5, right = b(15) || ax(0) > 0.5;
+        const up = b(12) || ax(1) < -0.6, down = b(13) || ax(1) > 0.6;
+        padDown(slot, m.left, left);
+        padDown(slot, m.right, right);
+        padDown(slot, m.down, down);
+        padDown(slot, m.up, fight ? (b(0) || up) : up);
+        padDown(slot, m.slash, fight && b(2));
+        padDown(slot, m.block, fight && (b(1) || b(5)));
+        padDown(slot, m.force, fight && b(3));
+        padDown(slot, m.gun, fight && b(4));
+        padDown(slot, m.shoot, fight && b(7));
+        padDown(slot, m.nuke, fight && b(6));
+        // Menus: A confirms (Enter for the shared menus, this player's own
+        // confirm key for the versus pick screens), Start always confirms,
+        // B goes back.
+        padDown(slot, 'Enter', (!fight && b(0)) || b(9));
+        if (!fight && b(0) && !padHeld[slot].menuA) justPressed[m.confirm] = true;
+        padHeld[slot].menuA = !fight && b(0);
+        padDown(slot, 'Escape', !fight && b(1));
+    }
+}
+window.addEventListener('gamepadconnected', e => {
+    const n = e.gamepad.index + 1;
+    const t = document.createElement('div');
+    t.textContent = n <= 2 ? 'CONTROLLER ' + n + ' READY: PLAYER ' + n : 'CONTROLLER READY';
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b0b14;color:#ffd23f;border:2px solid #ffd23f;padding:10px 18px;font:bold 16px monospace;letter-spacing:2px;z-index:50;pointer-events:none';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+});
+
+// ============================================================
 // HELP / PAUSE OVERLAY
 // ============================================================
 let showingHelp = false;
@@ -5342,6 +5399,7 @@ function gameLoop(timestamp) {
     lastTime = timestamp;
     gameTime += dt;
 
+    pollPads();
     update(dt);
     render(dt);
     clearJustPressed();
