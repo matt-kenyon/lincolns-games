@@ -1,0 +1,38 @@
+{
+  "stranded-on-mars": {
+    "poster": "home/shots/stranded-on-mars.webp",
+    "strip": ["home/strip/stranded-on-mars-1.webp", "home/strip/stranded-on-mars-2.webp", "home/strip/stranded-on-mars-3.webp", "home/strip/stranded-on-mars-4.webp"],
+    "clip": "home/clips/stranded-on-mars.mp4",
+    "alt": "Lincoln's white and orange rover races up a purple alien ramp between two glowing pink crystals on the red plains of Mars."
+  },
+  "saber-duel": {
+    "poster": "home/shots/saber-duel.webp",
+    "strip": ["home/strip/saber-duel-1.webp", "home/strip/saber-duel-2.webp", "home/strip/saber-duel-3.webp", "home/strip/saber-duel-4.webp"],
+    "clip": "home/clips/saber-duel.mp4",
+    "alt": "Luke Skywalker and Darth Vader cross blue and red lightsabers in front of a pixel-art city skyline at sunset."
+  },
+  "emberwick": {
+    "poster": "home/shots/emberwick.webp",
+    "strip": ["home/strip/emberwick-1.webp", "home/strip/emberwick-2.webp", "home/strip/emberwick-3.webp", "home/strip/emberwick-4.webp"],
+    "clip": "home/clips/emberwick.mp4",
+    "alt": "The lamplighter's flaming saber swing leaves a bright crescent of fire in the night sky above a dark gothic town."
+  },
+  "turbo-coast": {
+    "poster": "home/shots/turbo-coast.webp",
+    "strip": ["home/strip/turbo-coast-1.webp", "home/strip/turbo-coast-2.webp", "home/strip/turbo-coast-3.webp", "home/strip/turbo-coast-4.webp"],
+    "clip": "home/clips/turbo-coast.mp4",
+    "alt": "A red sports car races along a coastal highway past a lighthouse and palm trees at sunset."
+  },
+  "tumblebloom": {
+    "poster": "home/shots/tumblebloom.webp",
+    "strip": ["home/strip/tumblebloom-1.webp", "home/strip/tumblebloom-2.webp", "home/strip/tumblebloom-3.webp", "home/strip/tumblebloom-4.webp"],
+    "clip": "home/clips/tumblebloom.mp4",
+    "alt": "The Tumblebloom title screen, with a smiling bunny riding a yellow flower in a sunlit forest beside the Play menu."
+  },
+  "comics": {
+    "poster": "home/shots/comics.webp",
+    "strip": ["home/strip/comics-1.webp", "home/strip/comics-2.webp", "home/strip/comics-3.webp", "home/strip/comics-4.webp"],
+    "clip": "home/clips/comics.mp4",
+    "alt": "The Photo Comic Maker editor showing a comic page with a NOOOOO! speech bubble and a POW! sound word, next to a panel of word styles."
+  }
+}

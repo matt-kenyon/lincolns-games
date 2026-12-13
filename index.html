@@ -1,472 +1,374 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Lincoln's Arcade</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-    background: #0a0a18;
-    color: #fff;
-    font-family: 'Press Start 2P', monospace;
-    min-height: 100vh;
-    overflow-x: hidden;
-}
-
-/* Scanline overlay */
-body::after {
-    content: '';
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-        transparent 0px,
-        transparent 2px,
-        rgba(0,0,0,0.08) 2px,
-        rgba(0,0,0,0.08) 4px
-    );
-    z-index: 100;
-}
-
-/* Starfield background */
-.stars {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    z-index: 0;
-}
-.star {
-    position: absolute;
-    background: #fff;
-    border-radius: 50%;
-    animation: twinkle 3s infinite alternate;
-}
-@keyframes twinkle {
-    0% { opacity: 0.3; }
-    100% { opacity: 1; }
-}
-
-.container {
-    position: relative;
-    z-index: 1;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 40px 20px;
-}
-
-/* Header */
-.header {
-    text-align: center;
-    margin-bottom: 50px;
-}
-
-.title {
-    font-size: 28px;
-    color: #ffcc00;
-    text-shadow: 0 0 20px rgba(255, 204, 0, 0.5), 0 4px 0 #aa8800;
-    margin-bottom: 12px;
-    letter-spacing: 2px;
-}
-
-.subtitle {
-    font-size: 9px;
-    color: #666;
-    letter-spacing: 3px;
-}
-
-.coin-insert {
-    margin-top: 20px;
-    font-size: 8px;
-    color: #888;
-    animation: blink 1.5s infinite;
-}
-
-@keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-}
-
-/* Game cards */
-.games-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
-}
-
-.game-card {
-    background: #12121f;
-    border: 2px solid #222240;
-    border-radius: 4px;
-    padding: 24px;
-    display: flex;
-    gap: 24px;
-    align-items: center;
-    transition: all 0.2s;
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
-    position: relative;
-    overflow: hidden;
-}
-
-.game-card:hover {
-    border-color: #ffcc00;
-    box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
-    transform: translateY(-2px);
-}
-
-.game-card:hover .play-label {
-    opacity: 1;
-}
-
-.game-icon {
-    width: 80px;
-    height: 80px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-}
-
-.game-icon canvas {
-    image-rendering: pixelated;
-    width: 80px;
-    height: 80px;
-}
-
-.game-info {
-    flex: 1;
-}
-
-.game-title {
-    font-size: 14px;
-    color: #ffcc00;
-    margin-bottom: 10px;
-}
-
-.game-desc {
-    font-size: 8px;
-    color: #888;
-    line-height: 1.8;
-}
-
-.game-tags {
-    margin-top: 10px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.tag {
-    font-size: 7px;
-    padding: 3px 8px;
-    border-radius: 2px;
-    background: #1a1a30;
-    color: #556;
-    border: 1px solid #2a2a44;
-}
-
-.play-label {
-    font-size: 10px;
-    color: #ffcc00;
-    opacity: 0;
-    transition: opacity 0.2s;
-    text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
-}
-
-/* Coming soon card */
-.game-card.coming-soon {
-    opacity: 0.4;
-    cursor: default;
-}
-.game-card.coming-soon:hover {
-    border-color: #222240;
-    box-shadow: none;
-    transform: none;
-}
-
-/* Footer */
-.footer {
-    text-align: center;
-    margin-top: 60px;
-    padding-top: 30px;
-    border-top: 1px solid #1a1a30;
-}
-
-.footer p {
-    font-size: 7px;
-    color: #444;
-    line-height: 2;
-}
-
-.version {
-    font-size: 7px;
-    color: #333;
-    margin-top: 8px;
-}
-.game-card:focus-visible { outline: 3px solid #ffcc00; outline-offset: 4px; }
-.game-card:focus-visible .play-label { opacity: 1; }
-@media (max-width: 540px) {
-    .title { font-size: 20px; line-height: 1.6; }
-    .game-card { padding: 18px; gap: 16px; flex-wrap: wrap; }
-    .game-title { font-size: 11px; line-height: 1.6; }
-    .game-info { min-width: 140px; }
-    .play-label { margin-left: auto; opacity: 1; }
-}
-</style>
+<meta name="description" content="Browser games by Lincoln Kenyon. Choose a game or make a comic.">
+<meta name="theme-color" content="#4a0716">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='%238e1028' stroke='%23e9b949' stroke-width='4'/%3E%3Cg fill='%23fff1c1'%3E%3Ccircle cx='13' cy='13' r='3.5'/%3E%3Ccircle cx='32' cy='13' r='3.5'/%3E%3Ccircle cx='51' cy='13' r='3.5'/%3E%3Ccircle cx='13' cy='51' r='3.5'/%3E%3Ccircle cx='32' cy='51' r='3.5'/%3E%3Ccircle cx='51' cy='51' r='3.5'/%3E%3Cpath d='M22 21h8v16h12v7H22z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap">
+<link rel="preload" as="image" href="home/shots/stranded-on-mars.webp" fetchpriority="high">
+<link rel="stylesheet" href="home/arcade.css">
+<link rel="stylesheet" href="home/arcade-fx.css">
 </head>
 <body>
+<a class="skip" href="#now-showing">SKIP TO THE GAMES</a>
 
-<div class="stars" id="stars"></div>
+<main>
+  <section id="theater" aria-labelledby="sign">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="curtain curtain-left" aria-hidden="true"></div>
+    <div class="curtain curtain-right" aria-hidden="true"></div>
+    <div class="valance" aria-hidden="true"></div>
+    <button id="cord" type="button" aria-label="Pull the curtain"><span class="cord-rope"></span><span class="cord-tassel"></span></button>
 
-<div class="container">
-    <header class="header">
-        <h1 class="title">LINCOLN'S ARCADE</h1>
-        <p class="subtitle">BROWSER GAMES BY LINCOLN KENYON</p>
-        <p class="coin-insert">CHOOSE A GAME OR MAKE A COMIC</p>
-    </header>
-
-    <div class="games-grid">
-        <a href="/stranded-on-mars/" class="game-card" id="mars-card">
-            <div class="game-icon" aria-hidden="true">
-                <svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="40" cy="44" r="26" fill="#d9774c" stroke="#ffcc00" stroke-width="3"/>
-                    <ellipse cx="31" cy="36" rx="8" ry="5" fill="#b95b3b"/>
-                    <ellipse cx="51" cy="53" rx="6" ry="4" fill="#b95b3b"/>
-                    <circle cx="49" cy="33" r="3" fill="#b95b3b"/>
-                    <g transform="translate(60 17) rotate(45)">
-                        <path d="M0 -13 C7 -6 7 6 4.5 10 L-4.5 10 C-7 6 -7 -6 0 -13 Z" fill="#f6f2ea" stroke="#12121f" stroke-width="1.5"/>
-                        <circle cx="0" cy="-3" r="2.6" fill="#53c8ef"/>
-                        <path d="M-4.5 10 L0 18 L4.5 10 Z" fill="#ff8a3d"/>
-                    </g>
-                    <g transform="translate(24 61)">
-                        <ellipse cx="0" cy="0" rx="10" ry="8.5" fill="#3f8fe6" stroke="#12121f" stroke-width="1.5"/>
-                        <circle cx="-3.8" cy="-1.5" r="2.8" fill="#ffe14a"/>
-                        <circle cx="3.8" cy="-1.5" r="2.8" fill="#ffe14a"/>
-                        <ellipse cx="-3.8" cy="-1.5" rx="0.9" ry="1.6" fill="#12121f"/>
-                        <ellipse cx="3.8" cy="-1.5" rx="0.9" ry="1.6" fill="#12121f"/>
-                        <path d="M-3.5 3.5 L-2.5 7.5 L-1.5 3.5 Z M1.5 3.5 L2.5 7.5 L3.5 3.5 Z" fill="#fff"/>
-                    </g>
-                </svg>
-            </div>
-            <div class="game-info">
-                <h2 class="game-title">STRANDED ON MARS</h2>
-                <p class="game-desc">
-                    Your ship crashed on Mars! Blast blue aliens, find the
-                    5 missing ship parts... then escape a giant alien mothership!
-                </p>
-                <div class="game-tags">
-                    <span class="tag">3D ADVENTURE</span>
-                    <span class="tag">1 PLAYER</span>
-                    <span class="tag">2 LEVELS</span>
-                    <span class="tag">NEW LEVEL!</span>
-                </div>
-            </div>
-            <span class="play-label">PLAY ></span>
-        </a>
-
-        <a href="/saber-duel/" class="game-card" id="saber-card">
-            <div class="game-icon">
-                <canvas id="saber-icon" width="40" height="40"></canvas>
-            </div>
-            <div class="game-info">
-                <h2 class="game-title">SABER DUEL</h2>
-                <p class="game-desc">
-                    Choose your fighter from 11 Star Wars characters.
-                    Battle through 10 levels with lightsabers, Force powers,
-                    blasters, and nukes.
-                </p>
-                <div class="game-tags">
-                    <span class="tag">FIGHTING</span>
-                    <span class="tag">1 PLAYER</span>
-                    <span class="tag">10 LEVELS</span>
-                    <span class="tag">11 CHARACTERS</span>
-                </div>
-            </div>
-            <span class="play-label">PLAY ></span>
-        </a>
-
-        <a href="/emberwick/" class="game-card" id="emberwick-card">
-            <div class="game-icon" style="font-size:24px;font-weight:bold;display:flex;align-items:center;justify-content:center">E</div>
-            <div class="game-info">
-                <h2 class="game-title">EMBERWICK</h2>
-                <p class="game-desc">A gothic side-scroller. Light the lamps and beat the Snuffer.</p>
-                <div class="game-tags">
-                    <span class="tag">ACTION</span>
-                    <span class="tag">1 PLAYER</span>
-                </div>
-            </div>
-            <span class="play-label">PLAY ></span>
-        </a>
-
-        <a href="/turbo-coast/" class="game-card" id="turbo-card">
-            <div class="game-icon" style="font-size:24px;font-weight:bold;display:flex;align-items:center;justify-content:center">T</div>
-            <div class="game-info">
-                <h2 class="game-title">TURBO COAST</h2>
-                <p class="game-desc">A coastal racing game.</p>
-                <div class="game-tags">
-                    <span class="tag">RACING</span>
-                    <span class="tag">1 PLAYER</span>
-                </div>
-            </div>
-            <span class="play-label">PLAY ></span>
-        </a>
-
-        <a href="/tumblebloom/" class="game-card" id="tumble-card">
-            <div class="game-icon" style="font-size:24px;font-weight:bold;display:flex;align-items:center;justify-content:center">B</div>
-            <div class="game-info">
-                <h2 class="game-title">TUMBLEBLOOM</h2>
-                <p class="game-desc">A platformer through the forest and the sky.</p>
-                <div class="game-tags">
-                    <span class="tag">PLATFORMER</span>
-                    <span class="tag">1 PLAYER</span>
-                </div>
-            </div>
-            <span class="play-label">PLAY ></span>
-        </a>
-
-        <a href="https://comics.lincolns.games/" class="game-card" id="comic-card">
-            <div class="game-icon" aria-hidden="true">
-                <svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="8" y="10" width="64" height="60" rx="4" fill="#fff2cf" stroke="#ffcc00" stroke-width="3"/>
-                    <rect x="14" y="16" width="23" height="23" fill="#53c8ef" stroke="#12121f" stroke-width="2"/>
-                    <circle cx="30" cy="23" r="4" fill="#ffcc00"/>
-                    <path d="M15 37l8-9 6 6 7-5v9z" fill="#267b69"/>
-                    <rect x="43" y="16" width="23" height="23" fill="#ff798b" stroke="#12121f" stroke-width="2"/>
-                    <path d="M47 21h15v10h-6l-4 4v-4h-5z" fill="white"/>
-                    <rect x="14" y="45" width="52" height="19" fill="#ab8bff" stroke="#12121f" stroke-width="2"/>
-                    <path d="M40 47l3 5 8-2-4 6 5 4-9-1-4 4-1-6-8-1 7-4z" fill="#ffcc00"/>
-                </svg>
-            </div>
-            <div class="game-info">
-                <h2 class="game-title">PHOTO COMIC MAKER</h2>
-                <p class="game-desc">Turn your photos into a comic book. Add speech bubbles, tell your story, then print and share it!</p>
-                <div class="game-tags">
-                    <span class="tag">CREATE</span>
-                    <span class="tag">PHOTOS</span>
-                    <span class="tag">PRINT COMICS</span>
-                </div>
-            </div>
-            <span class="play-label">MAKE ></span>
-        </a>
-
-        <div class="game-card coming-soon">
-            <div class="game-icon">
-                <canvas id="mystery-icon" width="40" height="40"></canvas>
-            </div>
-            <div class="game-info">
-                <h2 class="game-title" style="color: #555;">???</h2>
-                <p class="game-desc">Coming soon...</p>
-                <div class="game-tags">
-                    <span class="tag">COMING SOON</span>
-                </div>
-            </div>
+    <div class="stage">
+      <header class="marquee">
+        <div class="sign-frame">
+          <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i></span></span>
+          <h1 id="sign"><span class="sign-word">LINCOLN’S</span> <span class="sign-word">ARCADE</span></h1>
         </div>
+        <p class="plaque">BROWSER GAMES BY LINCOLN KENYON</p>
+      </header>
+
+      <div class="screen-frame">
+        <div id="screen">
+          <img id="reel-poster" src="home/shots/stranded-on-mars.webp" width="1280" height="720" fetchpriority="high" alt="Lincoln&#x27;s white and orange rover races up a purple alien ramp between two glowing pink crystals on the red plains of Mars.">
+          <video class="reel-video" muted playsinline preload="none"></video>
+          <video class="reel-video" muted playsinline preload="none"></video>
+        </div>
+        <div id="reel-dots" role="group" aria-label="Pick what plays on the big screen">
+          <button type="button" data-index="0" aria-label="Show Stranded on Mars"></button>
+          <button type="button" data-index="1" aria-label="Show Saber Duel"></button>
+          <button type="button" data-index="2" aria-label="Show Emberwick"></button>
+          <button type="button" data-index="3" aria-label="Show Turbo Coast"></button>
+          <button type="button" data-index="4" aria-label="Show Tumblebloom"></button>
+          <button type="button" data-index="5" aria-label="Show Photo Comic Maker"></button>
+        </div>
+      </div>
+
+      <div class="playbill">
+        <div id="letterboard"><span class="lb-label">NOW PLAYING</span><span id="reel-title">STRANDED ON MARS</span></div>
+        <a id="reel-play" class="ticket" href="/stranded-on-mars/" aria-describedby="reel-title"><span class="t-stub">ADMIT ONE</span><span class="t-main">PLAY</span></a>
+        <button id="sound" type="button" aria-pressed="false">SOUND OFF</button>
+      </div>
     </div>
 
-    <footer class="footer">
-        <p>MADE WITH CODE + IMAGINATION</p>
-        <p class="version">v1.0 — 2026</p>
-    </footer>
-</div>
+    <div class="footlights" aria-hidden="true"></div>
+  </section>
 
-<script>
-// Generate starfield
-const starsEl = document.getElementById('stars');
-for (let i = 0; i < 60; i++) {
-    const star = document.createElement('div');
-    star.className = 'star';
-    const size = Math.random() > 0.8 ? 2 : 1;
-    star.style.width = size + 'px';
-    star.style.height = size + 'px';
-    star.style.left = Math.random() * 100 + '%';
-    star.style.top = Math.random() * 100 + '%';
-    star.style.animationDelay = Math.random() * 3 + 's';
-    star.style.animationDuration = (2 + Math.random() * 3) + 's';
-    starsEl.appendChild(star);
-}
+  <div class="reel-band" aria-hidden="true">
+    <div class="filmstrip">
+      <div class="fs-track">
+        <img src="home/strip/stranded-on-mars-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/stranded-on-mars-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/stranded-on-mars-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/stranded-on-mars-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/stranded-on-mars-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-1.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/stranded-on-mars-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-2.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/stranded-on-mars-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-3.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/stranded-on-mars-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/saber-duel-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/emberwick-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/turbo-coast-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/tumblebloom-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+        <img src="home/strip/comics-4.webp" width="480" height="270" loading="lazy" decoding="async" alt="">
+      </div>
+    </div>
+  </div>
 
-// Saber Duel icon — crossed lightsabers
-const sc = document.getElementById('saber-icon');
-const sctx = sc.getContext('2d');
+  <section id="now-showing" aria-labelledby="ns-title">
+    <header class="lobby-head reveal">
+      <h2 id="ns-title" class="lobby-title"><span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"></span></span>NOW SHOWING</h2>
+      <p class="lobby-sub">CHOOSE A GAME OR MAKE A COMIC</p>
+    </header>
 
-function drawSaberIcon(t) {
-    sctx.clearRect(0, 0, 40, 40);
+    <ul class="lobby">
+      <li class="reveal">
+        <a class="lobby-case" data-slug="stranded-on-mars" href="/stranded-on-mars/" style="--accent:#df7048" aria-labelledby="t-stranded-on-mars" aria-describedby="d-stranded-on-mars g-stranded-on-mars">
+          <span class="lc-frame">
+            <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="lc-media">
+            <img class="lc-poster" src="home/shots/stranded-on-mars.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Lincoln&#x27;s white and orange rover races up a purple alien ramp between two glowing pink crystals on the red plains of Mars.">
+            <video class="lc-clip" muted playsinline loop preload="none" data-src="home/clips/stranded-on-mars.mp4" aria-hidden="true"></video>
+            </span>
+          </span>
+          <h3 class="lc-title" id="t-stranded-on-mars">STRANDED ON MARS</h3>
+          <p class="lc-desc" id="d-stranded-on-mars">Your ship crashed on Mars! Blast blue aliens, find the 5 missing ship parts... then escape a giant alien mothership!</p>
+          <span class="lc-tags" id="g-stranded-on-mars"><span class="lc-tag">3D ADVENTURE</span><span class="lc-tag">1 PLAYER</span><span class="lc-tag">2 LEVELS</span><span class="lc-tag is-hot">NEW LEVEL!</span></span>
+          <span class="ticket lc-ticket"><span class="t-stub">ADMIT ONE</span><span class="t-main">PLAY</span><span class="lc-hint" aria-hidden="true">PRESS <b class="btn-a">A</b> TO PLAY</span></span>
+        </a>
+      </li>
+      <li class="reveal">
+        <a class="lobby-case" data-slug="saber-duel" href="/saber-duel/" style="--accent:#5b86ff" aria-labelledby="t-saber-duel" aria-describedby="d-saber-duel g-saber-duel">
+          <span class="lc-frame">
+            <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="lc-media">
+            <img class="lc-poster" src="home/shots/saber-duel.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Luke Skywalker and Darth Vader cross blue and red lightsabers in front of a pixel-art city skyline at sunset.">
+            <video class="lc-clip" muted playsinline loop preload="none" data-src="home/clips/saber-duel.mp4" aria-hidden="true"></video>
+            </span>
+          </span>
+          <h3 class="lc-title" id="t-saber-duel">SABER DUEL</h3>
+          <p class="lc-desc" id="d-saber-duel">Choose your fighter from 11 Star Wars characters. Battle through 10 levels with lightsabers, Force powers, blasters, and nukes.</p>
+          <span class="lc-tags" id="g-saber-duel"><span class="lc-tag">FIGHTING</span><span class="lc-tag">1 PLAYER</span><span class="lc-tag">10 LEVELS</span><span class="lc-tag">11 CHARACTERS</span></span>
+          <span class="ticket lc-ticket"><span class="t-stub">ADMIT ONE</span><span class="t-main">PLAY</span><span class="lc-hint" aria-hidden="true">PRESS <b class="btn-a">A</b> TO PLAY</span></span>
+        </a>
+      </li>
+      <li class="reveal">
+        <a class="lobby-case" data-slug="emberwick" href="/emberwick/" style="--accent:#f0a04b" aria-labelledby="t-emberwick" aria-describedby="d-emberwick g-emberwick">
+          <span class="lc-frame">
+            <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="lc-media">
+            <img class="lc-poster" src="home/shots/emberwick.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The lamplighter&#x27;s flaming saber swing leaves a bright crescent of fire in the night sky above a dark gothic town.">
+            <video class="lc-clip" muted playsinline loop preload="none" data-src="home/clips/emberwick.mp4" aria-hidden="true"></video>
+            </span>
+          </span>
+          <h3 class="lc-title" id="t-emberwick">EMBERWICK</h3>
+          <p class="lc-desc" id="d-emberwick">A gothic side-scroller. Light the lamps and beat the Snuffer.</p>
+          <span class="lc-tags" id="g-emberwick"><span class="lc-tag">ACTION</span><span class="lc-tag">1 PLAYER</span></span>
+          <span class="ticket lc-ticket"><span class="t-stub">ADMIT ONE</span><span class="t-main">PLAY</span><span class="lc-hint" aria-hidden="true">PRESS <b class="btn-a">A</b> TO PLAY</span></span>
+        </a>
+      </li>
+      <li class="reveal">
+        <a class="lobby-case" data-slug="turbo-coast" href="/turbo-coast/" style="--accent:#d84e71" aria-labelledby="t-turbo-coast" aria-describedby="d-turbo-coast g-turbo-coast">
+          <span class="lc-frame">
+            <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="lc-media">
+            <img class="lc-poster" src="home/shots/turbo-coast.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A red sports car races along a coastal highway past a lighthouse and palm trees at sunset.">
+            <video class="lc-clip" muted playsinline loop preload="none" data-src="home/clips/turbo-coast.mp4" aria-hidden="true"></video>
+            </span>
+          </span>
+          <h3 class="lc-title" id="t-turbo-coast">TURBO COAST</h3>
+          <p class="lc-desc" id="d-turbo-coast">A coastal racing game.</p>
+          <span class="lc-tags" id="g-turbo-coast"><span class="lc-tag">RACING</span><span class="lc-tag">1 PLAYER</span></span>
+          <span class="ticket lc-ticket"><span class="t-stub">ADMIT ONE</span><span class="t-main">PLAY</span><span class="lc-hint" aria-hidden="true">PRESS <b class="btn-a">A</b> TO PLAY</span></span>
+        </a>
+      </li>
+      <li class="reveal">
+        <a class="lobby-case" data-slug="tumblebloom" href="/tumblebloom/" style="--accent:#dfa83d" aria-labelledby="t-tumblebloom" aria-describedby="d-tumblebloom g-tumblebloom">
+          <span class="lc-frame">
+            <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="lc-media">
+            <img class="lc-poster" src="home/shots/tumblebloom.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The Tumblebloom title screen, with a smiling bunny riding a yellow flower in a sunlit forest beside the Play menu.">
+            <video class="lc-clip" muted playsinline loop preload="none" data-src="home/clips/tumblebloom.mp4" aria-hidden="true"></video>
+            </span>
+          </span>
+          <h3 class="lc-title" id="t-tumblebloom">TUMBLEBLOOM</h3>
+          <p class="lc-desc" id="d-tumblebloom">A platformer through the forest and the sky.</p>
+          <span class="lc-tags" id="g-tumblebloom"><span class="lc-tag">PLATFORMER</span><span class="lc-tag">1 PLAYER</span></span>
+          <span class="ticket lc-ticket"><span class="t-stub">ADMIT ONE</span><span class="t-main">PLAY</span><span class="lc-hint" aria-hidden="true">PRESS <b class="btn-a">A</b> TO PLAY</span></span>
+        </a>
+      </li>
+      <li class="reveal">
+        <a class="lobby-case" data-slug="comics" href="https://comics.lincolns.games/" style="--accent:#e0454d" aria-labelledby="t-comics" aria-describedby="d-comics g-comics">
+          <span class="lc-frame">
+            <span class="bulbs chase" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="lc-media">
+            <img class="lc-poster" src="home/shots/comics.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The Photo Comic Maker editor showing a comic page with a NOOOOO! speech bubble and a POW! sound word, next to a panel of word styles.">
+            <video class="lc-clip" muted playsinline loop preload="none" data-src="home/clips/comics.mp4" aria-hidden="true"></video>
+            </span>
+          </span>
+          <h3 class="lc-title" id="t-comics">PHOTO COMIC MAKER</h3>
+          <p class="lc-desc" id="d-comics">Turn your photos into a comic book. Add speech bubbles, tell your story, then print and share it!</p>
+          <span class="lc-tags" id="g-comics"><span class="lc-tag">CREATE</span><span class="lc-tag">PHOTOS</span><span class="lc-tag">PRINT COMICS</span></span>
+          <span class="ticket lc-ticket"><span class="t-stub">ADMIT ONE</span><span class="t-main">MAKE</span><span class="lc-hint" aria-hidden="true">PRESS <b class="btn-a">A</b> TO MAKE</span></span>
+        </a>
+      </li>
+      <li class="soon-slot reveal">
+        <div class="soon-case">
+          <div class="lc-frame">
+            <span class="bulbs" aria-hidden="true"><span class="b-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-right"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="b-left"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <div class="lc-media soon-media"><h3 class="soon-q">???</h3></div>
+          </div>
+          <div class="soon-body">
+            <p class="soon-board">COMING SOON</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
 
-    // Blue saber
-    sctx.save();
-    sctx.shadowBlur = 4;
-    sctx.shadowColor = '#2266ff';
-    sctx.strokeStyle = '#4488ff';
-    sctx.lineWidth = 2;
-    sctx.beginPath();
-    sctx.moveTo(8, 32);
-    sctx.lineTo(32, 8);
-    sctx.stroke();
-    sctx.shadowBlur = 0;
-    sctx.strokeStyle = '#fff';
-    sctx.lineWidth = 1;
-    sctx.beginPath();
-    sctx.moveTo(8, 32);
-    sctx.lineTo(32, 8);
-    sctx.stroke();
-    sctx.restore();
+<footer class="credits">
+  <div class="valance" aria-hidden="true"></div>
+  <div class="end-card reveal">
+    <p class="ec-production"><span class="ec-a">A</span> <span class="ec-name">LINCOLN KENYON</span> <span class="ec-prod">PRODUCTION</span></p>
+    <span class="ec-rule" aria-hidden="true"></span>
+    <p class="ec-made">Made by Lincoln Kenyon with his dad, Matt.</p>
+    <p class="ec-facts"><span>MADE WITH CODE + IMAGINATION</span><span>v1.0 — 2026</span></p>
+  </div>
+</footer>
 
-    // Red saber
-    sctx.save();
-    sctx.shadowBlur = 4;
-    sctx.shadowColor = '#dd0000';
-    sctx.strokeStyle = '#ff4444';
-    sctx.lineWidth = 2;
-    sctx.beginPath();
-    sctx.moveTo(32, 32);
-    sctx.lineTo(8, 8);
-    sctx.stroke();
-    sctx.shadowBlur = 0;
-    sctx.strokeStyle = '#fff';
-    sctx.lineWidth = 1;
-    sctx.beginPath();
-    sctx.moveTo(32, 32);
-    sctx.lineTo(8, 8);
-    sctx.stroke();
-    sctx.restore();
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="fx" aria-hidden="true"></div>
 
-    // Clash glow
-    const pulse = Math.sin(t * 6) * 0.3 + 0.7;
-    sctx.save();
-    sctx.globalAlpha = pulse * 0.5;
-    sctx.shadowBlur = 6;
-    sctx.shadowColor = '#fff';
-    sctx.fillStyle = '#fff';
-    sctx.beginPath();
-    sctx.arc(20, 20, 2 + pulse, 0, Math.PI * 2);
-    sctx.fill();
-    sctx.restore();
-}
-
-// Mystery icon — question mark
-const mc = document.getElementById('mystery-icon');
-const mctx = mc.getContext('2d');
-mctx.fillStyle = '#333';
-mctx.font = 'bold 24px monospace';
-mctx.textAlign = 'center';
-mctx.fillText('?', 20, 28);
-
-// Animate
-let lastT = 0;
-let elapsed = 0;
-function animate(ts) {
-    const dt = (ts - lastT) / 1000;
-    lastT = ts;
-    elapsed += dt;
-    drawSaberIcon(elapsed);
-    requestAnimationFrame(animate);
-}
-requestAnimationFrame(ts => { lastT = ts; animate(ts); });
+<script type="application/json" id="games">
+[
+  {
+    "slug": "stranded-on-mars",
+    "title": "Stranded on Mars",
+    "href": "/stranded-on-mars/",
+    "desc": "Your ship crashed on Mars! Blast blue aliens, find the 5 missing ship parts... then escape a giant alien mothership!",
+    "tags": [
+      "3D ADVENTURE",
+      "1 PLAYER",
+      "2 LEVELS",
+      "NEW LEVEL!"
+    ],
+    "poster": "home/shots/stranded-on-mars.webp",
+    "strip": [
+      "home/strip/stranded-on-mars-1.webp",
+      "home/strip/stranded-on-mars-2.webp",
+      "home/strip/stranded-on-mars-3.webp",
+      "home/strip/stranded-on-mars-4.webp"
+    ],
+    "clip": "home/clips/stranded-on-mars.mp4",
+    "alt": "Lincoln's white and orange rover races up a purple alien ramp between two glowing pink crystals on the red plains of Mars.",
+    "accent": "#df7048"
+  },
+  {
+    "slug": "saber-duel",
+    "title": "Saber Duel",
+    "href": "/saber-duel/",
+    "desc": "Choose your fighter from 11 Star Wars characters. Battle through 10 levels with lightsabers, Force powers, blasters, and nukes.",
+    "tags": [
+      "FIGHTING",
+      "1 PLAYER",
+      "10 LEVELS",
+      "11 CHARACTERS"
+    ],
+    "poster": "home/shots/saber-duel.webp",
+    "strip": [
+      "home/strip/saber-duel-1.webp",
+      "home/strip/saber-duel-2.webp",
+      "home/strip/saber-duel-3.webp",
+      "home/strip/saber-duel-4.webp"
+    ],
+    "clip": "home/clips/saber-duel.mp4",
+    "alt": "Luke Skywalker and Darth Vader cross blue and red lightsabers in front of a pixel-art city skyline at sunset.",
+    "accent": "#5b86ff"
+  },
+  {
+    "slug": "emberwick",
+    "title": "Emberwick",
+    "href": "/emberwick/",
+    "desc": "A gothic side-scroller. Light the lamps and beat the Snuffer.",
+    "tags": [
+      "ACTION",
+      "1 PLAYER"
+    ],
+    "poster": "home/shots/emberwick.webp",
+    "strip": [
+      "home/strip/emberwick-1.webp",
+      "home/strip/emberwick-2.webp",
+      "home/strip/emberwick-3.webp",
+      "home/strip/emberwick-4.webp"
+    ],
+    "clip": "home/clips/emberwick.mp4",
+    "alt": "The lamplighter's flaming saber swing leaves a bright crescent of fire in the night sky above a dark gothic town.",
+    "accent": "#f0a04b"
+  },
+  {
+    "slug": "turbo-coast",
+    "title": "Turbo Coast",
+    "href": "/turbo-coast/",
+    "desc": "A coastal racing game.",
+    "tags": [
+      "RACING",
+      "1 PLAYER"
+    ],
+    "poster": "home/shots/turbo-coast.webp",
+    "strip": [
+      "home/strip/turbo-coast-1.webp",
+      "home/strip/turbo-coast-2.webp",
+      "home/strip/turbo-coast-3.webp",
+      "home/strip/turbo-coast-4.webp"
+    ],
+    "clip": "home/clips/turbo-coast.mp4",
+    "alt": "A red sports car races along a coastal highway past a lighthouse and palm trees at sunset.",
+    "accent": "#d84e71"
+  },
+  {
+    "slug": "tumblebloom",
+    "title": "Tumblebloom",
+    "href": "/tumblebloom/",
+    "desc": "A platformer through the forest and the sky.",
+    "tags": [
+      "PLATFORMER",
+      "1 PLAYER"
+    ],
+    "poster": "home/shots/tumblebloom.webp",
+    "strip": [
+      "home/strip/tumblebloom-1.webp",
+      "home/strip/tumblebloom-2.webp",
+      "home/strip/tumblebloom-3.webp",
+      "home/strip/tumblebloom-4.webp"
+    ],
+    "clip": "home/clips/tumblebloom.mp4",
+    "alt": "The Tumblebloom title screen, with a smiling bunny riding a yellow flower in a sunlit forest beside the Play menu.",
+    "accent": "#dfa83d"
+  },
+  {
+    "slug": "comics",
+    "title": "Photo Comic Maker",
+    "href": "https://comics.lincolns.games/",
+    "desc": "Turn your photos into a comic book. Add speech bubbles, tell your story, then print and share it!",
+    "tags": [
+      "CREATE",
+      "PHOTOS",
+      "PRINT COMICS"
+    ],
+    "poster": "home/shots/comics.webp",
+    "strip": [
+      "home/strip/comics-1.webp",
+      "home/strip/comics-2.webp",
+      "home/strip/comics-3.webp",
+      "home/strip/comics-4.webp"
+    ],
+    "clip": "home/clips/comics.mp4",
+    "alt": "The Photo Comic Maker editor showing a comic page with a NOOOOO! speech bubble and a POW! sound word, next to a panel of word styles.",
+    "accent": "#e0454d"
+  }
+]
 </script>
+<script src="home/arcade.js" defer></script>
 </body>
 </html>
