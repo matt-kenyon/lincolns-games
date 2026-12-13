@@ -1,0 +1,272 @@
+{
+  "sfx": {
+    "slash1": {
+      "file": "sfx/slash1.wav",
+      "dur": 0.248
+    },
+    "slash2": {
+      "file": "sfx/slash2.wav",
+      "dur": 0.226
+    },
+    "slash3": {
+      "file": "sfx/slash3.wav",
+      "dur": 0.32
+    },
+    "slash_hit1": {
+      "file": "sfx/slash_hit1.wav",
+      "dur": 0.26
+    },
+    "slash_hit2": {
+      "file": "sfx/slash_hit2.wav",
+      "dur": 0.279
+    },
+    "slash_metal": {
+      "file": "sfx/slash_metal.wav",
+      "dur": 0.466
+    },
+    "shot": {
+      "file": "sfx/shot.wav",
+      "dur": 0.523
+    },
+    "shot_charged": {
+      "file": "sfx/shot_charged.wav",
+      "dur": 1.132
+    },
+    "shot_empty": {
+      "file": "sfx/shot_empty.wav",
+      "dur": 0.09
+    },
+    "flashbreak": {
+      "file": "sfx/flashbreak.wav",
+      "dur": 0.599
+    },
+    "ember_pickup": {
+      "file": "sfx/ember_pickup.wav",
+      "dur": 0.12
+    },
+    "heal_pickup": {
+      "file": "sfx/heal_pickup.wav",
+      "dur": 0.549
+    },
+    "lamp_light": {
+      "file": "sfx/lamp_light.wav",
+      "dur": 0.844
+    },
+    "checkpoint_bell": {
+      "file": "sfx/checkpoint_bell.wav",
+      "dur": 1.594
+    },
+    "jump": {
+      "file": "sfx/jump.wav",
+      "dur": 0.199
+    },
+    "double_jump": {
+      "file": "sfx/double_jump.wav",
+      "dur": 0.235
+    },
+    "land": {
+      "file": "sfx/land.wav",
+      "dur": 0.212
+    },
+    "step1": {
+      "file": "sfx/step1.wav",
+      "dur": 0.159
+    },
+    "step2": {
+      "file": "sfx/step2.wav",
+      "dur": 0.156
+    },
+    "step3": {
+      "file": "sfx/step3.wav",
+      "dur": 0.13
+    },
+    "step4": {
+      "file": "sfx/step4.wav",
+      "dur": 0.156
+    },
+    "dash": {
+      "file": "sfx/dash.wav",
+      "dur": 0.296
+    },
+    "hurt": {
+      "file": "sfx/hurt.wav",
+      "dur": 0.295
+    },
+    "death": {
+      "file": "sfx/death.wav",
+      "dur": 1.192
+    },
+    "enemy_die1": {
+      "file": "sfx/enemy_die1.wav",
+      "dur": 0.621
+    },
+    "enemy_die2": {
+      "file": "sfx/enemy_die2.wav",
+      "dur": 0.595
+    },
+    "gloamling_growl1": {
+      "file": "sfx/gloamling_growl1.wav",
+      "dur": 0.747
+    },
+    "gloamling_growl2": {
+      "file": "sfx/gloamling_growl2.wav",
+      "dur": 0.718
+    },
+    "moth_screech1": {
+      "file": "sfx/moth_screech1.wav",
+      "dur": 0.324
+    },
+    "moth_screech2": {
+      "file": "sfx/moth_screech2.wav",
+      "dur": 0.305
+    },
+    "hound_growl": {
+      "file": "sfx/hound_growl.wav",
+      "dur": 0.719
+    },
+    "hound_bark": {
+      "file": "sfx/hound_bark.wav",
+      "dur": 0.319
+    },
+    "wraith_cast": {
+      "file": "sfx/wraith_cast.wav",
+      "dur": 0.62
+    },
+    "orb_pop": {
+      "file": "sfx/orb_pop.wav",
+      "dur": 0.158
+    },
+    "gargoyle_wake": {
+      "file": "sfx/gargoyle_wake.wav",
+      "dur": 0.848
+    },
+    "gargoyle_dive": {
+      "file": "sfx/gargoyle_dive.wav",
+      "dur": 0.468
+    },
+    "stone_slam": {
+      "file": "sfx/stone_slam.wav",
+      "dur": 0.586
+    },
+    "knight_step": {
+      "file": "sfx/knight_step.wav",
+      "dur": 0.253
+    },
+    "shield_block": {
+      "file": "sfx/shield_block.wav",
+      "dur": 0.519
+    },
+    "break_urn": {
+      "file": "sfx/break_urn.wav",
+      "dur": 0.543
+    },
+    "break_wood": {
+      "file": "sfx/break_wood.wav",
+      "dur": 0.502
+    },
+    "brazier_ignite": {
+      "file": "sfx/brazier_ignite.wav",
+      "dur": 0.995
+    },
+    "big_bell": {
+      "file": "sfx/big_bell.wav",
+      "dur": 4.088
+    },
+    "thunder1": {
+      "file": "sfx/thunder1.wav",
+      "dur": 4.797
+    },
+    "thunder2": {
+      "file": "sfx/thunder2.wav",
+      "dur": 4.579
+    },
+    "gate_open": {
+      "file": "sfx/gate_open.wav",
+      "dur": 1.249
+    },
+    "boss_roar1": {
+      "file": "sfx/boss_roar1.wav",
+      "dur": 1.749
+    },
+    "boss_roar2": {
+      "file": "sfx/boss_roar2.wav",
+      "dur": 1.654
+    },
+    "boss_slam": {
+      "file": "sfx/boss_slam.wav",
+      "dur": 0.986
+    },
+    "boss_snuff": {
+      "file": "sfx/boss_snuff.wav",
+      "dur": 0.849
+    },
+    "boss_die": {
+      "file": "sfx/boss_die.wav",
+      "dur": 3.28
+    },
+    "ui_move": {
+      "file": "sfx/ui_move.wav",
+      "dur": 0.079
+    },
+    "ui_select": {
+      "file": "sfx/ui_select.wav",
+      "dur": 0.184
+    },
+    "ui_start": {
+      "file": "sfx/ui_start.wav",
+      "dur": 0.694
+    }
+  },
+  "amb": {
+    "rain_street": {
+      "file": "amb/rain_street.mp3",
+      "dur": 45.0
+    },
+    "crypt_drips": {
+      "file": "amb/crypt_drips.mp3",
+      "dur": 48.0
+    },
+    "tower_wind": {
+      "file": "amb/tower_wind.mp3",
+      "dur": 41.5
+    },
+    "fire_loop": {
+      "file": "amb/fire_loop.mp3",
+      "dur": 20.0
+    }
+  },
+  "music": {
+    "title": {
+      "file": "music/title.mp3",
+      "dur": 87.45
+    },
+    "ending": {
+      "file": "music/ending.mp3",
+      "dur": 72.48
+    },
+    "stage1": {
+      "file": "music/stage1.mp3",
+      "dur": 115.201
+    },
+    "stage2": {
+      "file": "music/stage2.mp3",
+      "dur": 122.183
+    },
+    "stage3": {
+      "file": "music/stage3.mp3",
+      "dur": 96.0
+    },
+    "boss": {
+      "file": "music/boss.mp3",
+      "dur": 106.044
+    },
+    "stage_clear": {
+      "file": "music/stage_clear.mp3",
+      "dur": 6.96
+    },
+    "game_over": {
+      "file": "music/game_over.mp3",
+      "dur": 5.98
+    }
+  }
+}
