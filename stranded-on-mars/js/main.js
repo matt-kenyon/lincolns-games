@@ -655,13 +655,32 @@ class Game {
         this.effects.update(dt);
         this.renderWorld(false);
         const menuOpen = !$('screen-howto').classList.contains('hidden') || !$('screen-settings').classList.contains('hidden');
-        if (!menuOpen) {
+        const I = this.input;
+        if (menuOpen) {
+            // controller: B closes How to Play or Settings
+            if (I.padWasPressed(1)) {
+                $('screen-howto').classList.add('hidden');
+                $('screen-settings').classList.add('hidden');
+            }
+        } else {
             // pick a chapter: left/right arrows, A/D, the d-pad or a flick of the left stick
-            const I = this.input;
             const sx = inp.moveX;
+            const sy = I.pad ? (I.pad.axes[1] || 0) : 0; // controller only (down is positive), so W/S keys don't change it
             if (I.anyPressed('ArrowLeft', 'KeyA') || I.padWasPressed(14) || (sx < -0.6 && this.titleStick >= -0.6)) this.selectChapter(1);
             if (I.anyPressed('ArrowRight', 'KeyD') || I.padWasPressed(15) || (sx > 0.6 && this.titleStick <= 0.6)) this.selectChapter(2);
             this.titleStick = sx;
+            // controller: d-pad or stick up/down picks the difficulty, Y continues a saved game, X opens How to Play
+            const order = ['easy', 'normal', 'hard'];
+            const step = (I.padWasPressed(13) || (sy > 0.6 && (this.titleStickY || 0) <= 0.6)) ? 1
+                : (I.padWasPressed(12) || (sy < -0.6 && (this.titleStickY || 0) >= -0.6)) ? -1 : 0;
+            this.titleStickY = sy;
+            if (step) {
+                const i = Math.max(0, Math.min(2, order.indexOf(this.settings.difficulty) + step));
+                const b = document.querySelector('.diff[data-d="' + order[i] + '"]');
+                if (b && order[i] !== this.settings.difficulty) b.click();
+            }
+            if (I.padWasPressed(3) && !$('btn-continue').classList.contains('hidden')) { $('btn-continue').click(); return; }
+            if (I.padWasPressed(2)) { $('btn-howto').click(); return; }
         }
         if (inp.confirm && !menuOpen && this.stateT > 0.5) this.startChapter(this.titleChapter);
     }
